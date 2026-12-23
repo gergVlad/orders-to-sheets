@@ -1,9 +1,11 @@
-from decimal import Decimal, InvalidOperation
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+
 import phonenumbers
 
 DATE_FORMAT = "%Y-%m-%d"
 DEFAULT_REGION = "US"
+
 
 def clean_total(value: str) -> Decimal:
     """Convert order total to Decimal or raise ValueError."""
@@ -47,6 +49,7 @@ def clean_date(value: str) -> str:
         raise ValueError("date is invalid") from None
 
     return result.strftime(DATE_FORMAT)
+
 
 def clean_phone(value: str) -> str:
     """Convert phone to E.164 format or raise ValueError."""
