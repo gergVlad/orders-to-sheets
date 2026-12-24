@@ -3,6 +3,7 @@ import csv
 import sys
 
 from cleaner import clean_row
+from sheets import append_orders, filter_new_orders, get_worksheet
 
 FIELDNAMES = ["order_id", "customer", "phone", "total", "created_at"]
 
@@ -66,6 +67,16 @@ def main() -> None:
     if args.dry_run:
         print("Dry run: nothing was written to Google Sheets")
         return
+
+    worksheet = get_worksheet()
+    existing_ids = set(worksheet.col_values(1)[1:])
+
+    new_orders = filter_new_orders(orders, existing_ids)
+    if new_orders:
+        append_orders(worksheet, new_orders)
+    skipped = len(orders) - len(new_orders)
+
+    print(f"Added: {len(new_orders)}, skipped: {skipped}, errors: {len(invalid_rows)}")
 
 
 if __name__ == "__main__":

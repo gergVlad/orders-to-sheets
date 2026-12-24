@@ -23,3 +23,19 @@ def filter_new_orders(orders: list[dict], existing_ids: set[str]) -> list[dict]:
         result.append(order)
         seen.add(order["order_id"])
     return result
+
+
+def append_orders(worksheet: gspread.Worksheet, orders: list[dict]) -> None:
+    """Append orders to the worksheet in one request."""
+
+    rows = [
+        [
+            order["order_id"],
+            order["customer"],
+            order["phone"],
+            float(order["total"]),
+            order["created_at"],
+        ]
+        for order in orders
+    ]
+    worksheet.append_rows(rows, value_input_option="RAW")
