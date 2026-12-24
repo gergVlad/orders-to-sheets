@@ -73,34 +73,29 @@ def clean_phone(value: str) -> str:
     return phonenumbers.format_number(result, phonenumbers.PhoneNumberFormat.E164)
 
 
+FIELD_CLEANERS = {
+    "phone": clean_phone,
+    "total": clean_total,
+    "created_at": clean_date,
+}
+
+
 def clean_row(row: dict) -> tuple[dict | None, str | None]:
     """Return (order, None) or (None, reasons) for a CSV row."""
 
     errors = []
     order = {}
 
-    order["order_id"] = (row.get("order_id") or "").strip()
-    if order["order_id"] == "":
-        errors.append("order_id is empty")
+    for field in ("order_id", "customer"):
+        order[field] = (row.get(field) or "").strip()
+        if order[field] == "":
+            errors.append(f"{field} is empty")
 
-    order["customer"] = (row.get("customer") or "").strip()
-    if order["customer"] == "":
-        errors.append("customer is empty")
-
-    try:
-        order["phone"] = clean_phone(row.get("phone"))
-    except ValueError as e:
-        errors.append(str(e))
-
-    try:
-        order["total"] = clean_total(row.get("total"))
-    except ValueError as e:
-        errors.append(str(e))
-
-    try:
-        order["created_at"] = clean_date(row.get("created_at"))
-    except ValueError as e:
-        errors.append(str(e))
+    for field, cleaner in FIELD_CLEANERS.items():
+        try:
+            order[field] = cleaner(row.get(field))
+        except ValueError as e:
+            errors.append(str(e))
 
     if errors:
         return None, "; ".join(errors)
