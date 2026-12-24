@@ -10,3 +10,16 @@ def get_worksheet() -> gspread.Worksheet:
     load_dotenv()
     client = gspread.service_account(filename=os.environ["GOOGLE_CREDENTIALS"])
     return client.open_by_key(os.environ["SPREADSHEET_ID"]).sheet1
+
+
+def filter_new_orders(orders: list[dict], existing_ids: set[str]) -> list[dict]:
+    """Return orders that are not in the sheet yet, without duplicates."""
+
+    result = []
+    seen = set(existing_ids)
+    for order in orders:
+        if order["order_id"] in seen:
+            continue
+        result.append(order)
+        seen.add(order["order_id"])
+    return result
