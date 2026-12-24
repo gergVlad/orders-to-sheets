@@ -56,3 +56,20 @@ def test_row_returns_cleaned_order():
         "total": Decimal("48.00"),
         "created_at": "2026-12-01",
     }
+
+
+def test_row_collects_all_errors():
+    row = {
+        "order_id": "1002",
+        "customer": None,
+        "phone": "555-01",
+        "total": "abc",
+        "created_at": "2026-02-30",
+    }
+
+    order, error = clean_row(row)
+
+    assert order is None
+    assert error == (
+        "customer is empty; phone is invalid; total is invalid; date is invalid"
+    )
