@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from cleaner import clean_date, clean_phone, clean_total
+from cleaner import clean_date, clean_phone, clean_row, clean_total
 
 
 def test_total_removes_dollar_and_commas():
@@ -35,3 +35,24 @@ def test_phone_is_formatted():
 def test_phone_rejects_short_number():
     with pytest.raises(ValueError, match="phone is invalid"):
         clean_phone("555-01")
+
+
+def test_row_returns_cleaned_order():
+    row = {
+        "order_id": " 1001 ",
+        "customer": "Customer A",
+        "phone": "(212) 555-0101",
+        "total": "$48.00",
+        "created_at": "2026-12-01",
+    }
+
+    order, error = clean_row(row)
+
+    assert error is None
+    assert order == {
+        "order_id": "1001",
+        "customer": "Customer A",
+        "phone": "+12125550101",
+        "total": Decimal("48.00"),
+        "created_at": "2026-12-01",
+    }

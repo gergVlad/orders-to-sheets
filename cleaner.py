@@ -71,3 +71,38 @@ def clean_phone(value: str) -> str:
         raise ValueError("phone is invalid")
 
     return phonenumbers.format_number(result, phonenumbers.PhoneNumberFormat.E164)
+
+
+def clean_row(row: dict) -> tuple[dict | None, str | None]:
+    """Return (order, None) or (None, reasons) for a CSV row."""
+
+    errors = []
+    order = {}
+
+    order["order_id"] = (row.get("order_id") or "").strip()
+    if order["order_id"] == "":
+        errors.append("order_id is empty")
+
+    order["customer"] = (row.get("customer") or "").strip()
+    if order["customer"] == "":
+        errors.append("customer is empty")
+
+    try:
+        order["phone"] = clean_phone(row.get("phone"))
+    except ValueError as e:
+        errors.append(str(e))
+
+    try:
+        order["total"] = clean_total(row.get("total"))
+    except ValueError as e:
+        errors.append(str(e))
+
+    try:
+        order["created_at"] = clean_date(row.get("created_at"))
+    except ValueError as e:
+        errors.append(str(e))
+
+    if errors:
+        return None, "; ".join(errors)
+
+    return order, None
